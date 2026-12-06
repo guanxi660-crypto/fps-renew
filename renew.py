@@ -103,17 +103,34 @@ def parse_link(link):
     if scheme == "vmess":
         raw = base64.urlsafe_b64decode(link.split("://", 1)[1] + "==").decode()
         c = json.loads(raw)
+        port = int(c.get("port") or 443)
         out = {"type": "vmess", "tag": "proxy", "server": c["add"],
-               "server_port": int(c["port"]), "uuid": c["id"],
-               "security": c.get("scy", "auto"), "alter_id": int(c.get("aid", 0))}
-        if c.get("net") == "ws":
-            out["transport"] = {"type": "ws", "path": c.get("path", "/"),
-                                "headers": {"Host": c.get("host", "")}}
-        if c.get("tls") == "tls":
+               "server_port": port, "uuid": c["id"],
+               "security": c.get("scy") or "auto", "alter_id": int(c.get("aid") or 0)}
+        net = (c.get("net") or "tcp").lower()
+        if net == "ws":
+            path = c.get("path") or "/"
+            tr = {"type": "ws"}
+            m = re.search(r"\?ed=(\d+)", path)
+            if m:
+                tr["max_early_data"] = int(m.group(1))
+                tr["early_data_header_name"] = "Sec-WebSocket-Protocol"
+                path = re.sub(r"\?ed=\d+", "", path)
+            tr["path"] = path or "/"
+            host = c.get("host") or c.get("sni") or ""
+            if host:
+                tr["headers"] = {"Host": host}
+            out["transport"] = tr
+        elif net in ("grpc", "h2", "http"):
+            out["transport"] = {"type": "grpc" if net == "grpc" else "http",
+                                "service_name": c.get("path", "").lstrip("/")}
+        if str(c.get("tls", "")).lower() in ("tls", "1", "true"):
             out["tls"] = {"enabled": True,
-                          "server_name": c.get("sni") or c.get("host", ""),
-                          "insecure": c.get("insecure", "0") == "1",
-                          "utls": {"enabled": True, "fingerprint": c.get("fp", "chrome")}}
+                          "server_name": c.get("sni") or c.get("host") or c["add"],
+                          "insecure": str(c.get("insecure", "0")) in ("1", "true"),
+                          "utls": {"enabled": True, "fingerprint": c.get("fp") or "chrome"}}
+        log("vmess outbound: " + json.dumps({k: v for k, v in out.items()
+                                              if k not in ("uuid",)}, ensure_ascii=False))
         return out
     if scheme in ("hysteria2", "hy2"):
         u = urllib.parse.urlparse(link)
