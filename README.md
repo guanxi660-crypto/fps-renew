@@ -5,7 +5,7 @@
 - `FAS_EMAIL` — 面板登录邮箱
 - `FAS_PASSWORD` — 面板登录密码
 - `FAS_SERVER_UUID` — 服务器完整 UUID
-- `NODE_LINK` — 可选，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）；不填则 GitHub 直连出口
+- `NODE_LINK` — 必填，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）。GitHub Actions 是机房出口过不了盾，不配直接红；本地家宽/干净出口才可直接连不填
 - `TG_BOT_TOKEN` / `TG_CHAT_ID` — 可选，Telegram 通知；不填则只在日志里打，不发消息
 
 ## TG 通知
@@ -25,7 +25,7 @@ FPS.ms 续期
 
 标题取 `FAS_TITLE`（Repository variables，默认 `FPS.ms 续期`），尾注取 `FAS_SERVER_NAME`（variables，默认主机名）。发送会验 Telegram 响应并落日志 `TG 已发送: message_id=...` 或 `TG 发送失败: HTTP ...`。
 
-`NODE_LINK` 不配 = 直连。配了 = 脚本自解析成 sing-box outbound，拉起本地 socks5:1080，浏览器全程走它。
+配了 `NODE_LINK` 时，脚本自解析成 sing-box outbound，拉起本地 socks5:1080，浏览器全程走它。
 
 ## 触发
 
@@ -39,7 +39,7 @@ cron 每天一次（`17 1 * * *`，UTC 01:17 = 北京 09:17），也可 Actions 
 pip install requests playwright
 python -m playwright install firefox
 export FAS_EMAIL='...' FAS_PASSWORD='...' FAS_SERVER_UUID='...'
-export NODE_LINK='...'        # 可选
+export NODE_LINK='...'        # GitHub 上必填；本地家宽直连可省
 python renew.py               # 真跑
 ```
 
