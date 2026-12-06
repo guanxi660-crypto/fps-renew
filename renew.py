@@ -266,7 +266,7 @@ def browser_run(email, password, proxy, timeout):
         page.wait_for_load_state("networkidle", timeout=30000)
         page.get_by_placeholder("Email").fill(email)
         page.get_by_placeholder("Password").fill(password)
-        page.get_by_role("button", name="Sign in").click(timeout=10000)
+        page.get_by_role("button", name="Sign in", exact=True).click(timeout=10000)
         log("clicked Sign in")
 
         deadline = time.time() + timeout
