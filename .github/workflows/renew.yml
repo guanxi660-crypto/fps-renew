@@ -43,7 +43,7 @@ jobs:
         env:
           FAS_EMAIL: ${{ secrets.FAS_EMAIL }}
           FAS_PASSWORD: ${{ secrets.FAS_PASSWORD }}
-          FAS_SERVER_UUID: ${{ secrets.FAS_SERVER_UUID }}
+          FAS_SERVER_ID: ${{ secrets.FAS_SERVER_ID }}
           NODE_LINK: ${{ secrets.NODE_LINK }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}

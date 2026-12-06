@@ -4,7 +4,7 @@
 
 - `FAS_EMAIL` — 面板登录邮箱
 - `FAS_PASSWORD` — 面板登录密码
-- `FAS_SERVER_UUID` — 服务器 UUID 第一段（即当前服务器 URL 里 `/server/<这段>/billing` 的 `<这段>`，如 `29b32ac1`；填完整 UUID 也兼容，脚本取第一段用）
+- `FAS_SERVER_ID` — 服务器 UUID 第一段（即当前服务器 URL 里 `/server/<这段>/billing` 的 `<这段>`，如 `29b32ac1`；填完整 UUID 也兼容，脚本取第一段用）
 - `NODE_LINK` — 必填，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）。需要非机房出口。
 - `TG_BOT_TOKEN` / `TG_CHAT_ID` — 可选，Telegram 通知；不填则只在日志里打，不发消息
 
@@ -34,7 +34,7 @@ cron 每天一次（`17 1 * * *`，UTC 01:17 = 北京 09:17），也可 Actions 
 ```bash
 pip install requests playwright
 python -m playwright install firefox
-export FAS_EMAIL='...' FAS_PASSWORD='...' FAS_SERVER_UUID='...'
+export FAS_EMAIL='...' FAS_PASSWORD='...' FAS_SERVER_ID='...'
 export NODE_LINK='...'        # GitHub 上必填；本地家宽直连可省
 python renew.py               # 真跑
 ```

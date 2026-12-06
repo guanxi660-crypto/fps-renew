@@ -196,7 +196,7 @@ def parse_duration(expired_at):
 
 
 def get_expiry(page):
-    ident = os.environ["FAS_SERVER_UUID"].split("-")[0]
+    ident = os.environ["FAS_SERVER_ID"].split("-")[0]
     r = page.request.get(
         f"{BASE}/api/client/servers/{ident}/billing",
         headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
@@ -274,7 +274,7 @@ def browser_run(email, password, proxy, timeout):
             return "skip", remain, events
 
         line(f"📅 当前剩余 {round(remain, 2)}h，到期 {fmt_expire(exp)}")
-        short = os.environ["FAS_SERVER_UUID"].split("-")[0]
+        short = os.environ["FAS_SERVER_ID"].split("-")[0]
         page.goto(f"{BASE}/server/{short}/billing", wait_until="domcontentloaded", timeout=60000)
         page.wait_for_load_state("networkidle", timeout=30000)
 
@@ -312,9 +312,9 @@ def main():
 
     email = os.environ.get("FAS_EMAIL", "")
     password = os.environ.get("FAS_PASSWORD", "")
-    uuid = os.environ.get("FAS_SERVER_UUID", "")
-    if not all([email, password, uuid]):
-        log("FAIL missing FAS_EMAIL / FAS_PASSWORD / FAS_SERVER_UUID")
+    server_id = os.environ.get("FAS_SERVER_ID", "")
+    if not all([email, password, server_id]):
+        log("FAIL missing FAS_EMAIL / FAS_PASSWORD / FAS_SERVER_ID")
         sys.exit(2)
 
     proc = None
