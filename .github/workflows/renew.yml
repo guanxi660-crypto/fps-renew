@@ -21,7 +21,7 @@ jobs:
 
       - name: Install deps
         run: |
-          pip install requests playwright
+          pip install "requests[socks]" playwright
           python -m playwright install firefox
           python -m playwright install-deps firefox
 
