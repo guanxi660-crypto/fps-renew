@@ -155,8 +155,7 @@ def start_proxy(link):
                 out["tls"]["insecure"] = True
         cfg = {"log": {"level": "debug"},
                "inbounds": [{"type": "mixed", "tag": "mixed-in", "listen": "127.0.0.1",
-                             "listen_port": 1080, "sniff": True,
-                             "sniff_override_destination": True}],
+                             "listen_port": 1080}],
                "outbounds": [out], "route": {"final": "proxy"}}
         SB_CFG.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
         if proc and proc.poll() is None:
