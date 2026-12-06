@@ -1,0 +1,54 @@
+name: FPS Renew
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: |
+          pip install requests playwright
+          python -m playwright install firefox
+          python -m playwright install-deps firefox
+
+      - name: Prepare NODE_LINK
+        id: link
+        env:
+          NODE_LINK: ${{ secrets.NODE_LINK }}
+        run: |
+          if [ -n "$NODE_LINK" ]; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+            TAG=$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box/releases/latest | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
+            ARCH=$(uname -m | sed 's/x86_64/amd64/g;s/aarch64/arm64/g')
+            curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/${TAG}/sing-box-${TAG#v}-linux-${ARCH}.tar.gz" -o sb.tgz
+            tar --strip-components=1 -xzf sb.tgz sing-box-*/sing-box
+            chmod +x sing-box
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run
+        env:
+          FAS_EMAIL: ${{ secrets.FAS_EMAIL }}
+          FAS_PASSWORD: ${{ secrets.FAS_PASSWORD }}
+          FAS_SERVER_UUID: ${{ secrets.FAS_SERVER_UUID }}
+          NODE_LINK: ${{ secrets.NODE_LINK }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          FAS_TITLE: ${{ vars.FAS_TITLE }}
+          FAS_SERVER_NAME: ${{ vars.FAS_SERVER_NAME }}
+        run: python renew.py

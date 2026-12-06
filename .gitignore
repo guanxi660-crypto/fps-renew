@@ -1,0 +1,6 @@
+cookies.json
+state.json
+*.har
+*.png
+__pycache__/
+*.log
