@@ -191,6 +191,14 @@ def start_proxy(link):
             return proc
         except Exception as e:
             log(f"proxy probe failed: {type(e).__name__}")
+            try:
+                proc.terminate()
+                _, err = proc.communicate(timeout=5)
+                tail = (err or b"").decode(errors="replace")
+                if tail:
+                    log("sing-box stderr tail on probe fail: " + " ".join(tail.split())[-800:])
+            except Exception:
+                pass
     if proc and proc.poll() is None:
         proc.terminate()
     raise RuntimeError("sing-box failed to establish working proxy")
