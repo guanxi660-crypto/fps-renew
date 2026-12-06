@@ -1,12 +1,10 @@
 # fps-renew
 
-`panel.fps.ms` 免费服务器自动续期。邮箱密码登录 + 真浏览器现场过 Turnstile，无 cookie 持久化。跑在 GitHub Actions，可选 sing-box 代理换出口。
-
 ## Secrets（仓库 Settings → Secrets and variables → Actions）
 
 - `FAS_EMAIL` — 面板登录邮箱
 - `FAS_PASSWORD` — 面板登录密码
-- `FAS_SERVER_UUID` — 服务器完整 UUID（32-4-4-4-12 格式，HAR 里 `/api/client/servers/<uuid>/billing` 那段）
+- `FAS_SERVER_UUID` — 服务器完整 UUID
 - `NODE_LINK` — 可选，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）；不填则 GitHub 直连出口
 - `TG_BOT_TOKEN` / `TG_CHAT_ID` — 可选，Telegram 通知；不填则只在日志里打，不发消息
 
