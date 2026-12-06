@@ -23,10 +23,6 @@ FPS.ms 续期
 运行服务器：...
 ```
 
-标题取 `FAS_TITLE`（Repository variables，默认 `FPS.ms 续期`），尾注取 `FAS_SERVER_NAME`（variables，默认主机名）。发送会验 Telegram 响应并落日志 `TG 已发送: message_id=...` 或 `TG 发送失败: HTTP ...`。
-
-配了 `NODE_LINK` 时，脚本自解析成 sing-box outbound，拉起本地 socks5:1080，浏览器全程走它。
-
 ## 触发
 
 cron 每天一次（`17 1 * * *`，UTC 01:17 = 北京 09:17），也可 Actions 页面手动 `Run workflow`。
