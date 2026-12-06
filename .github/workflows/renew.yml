@@ -36,7 +36,7 @@ jobs:
           TAG=$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box/releases/latest | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
           ARCH=$(uname -m | sed 's/x86_64/amd64/g;s/aarch64/arm64/g')
           curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/${TAG}/sing-box-${TAG#v}-linux-${ARCH}.tar.gz" -o sb.tgz
-          tar --strip-components=1 -xzf sb.tgz sing-box-*/sing-box
+          tar --strip-components=1 -xzf sb.tgz
           chmod +x sing-box
 
       - name: Run
