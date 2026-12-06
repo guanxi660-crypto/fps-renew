@@ -153,7 +153,7 @@ def start_proxy(link):
             if isinstance(out.get("tls"), dict):
                 out["tls"].pop("utls", None)
                 out["tls"]["insecure"] = True
-        cfg = {"log": {"level": "warn", "output": str(SB_LOG)},
+        cfg = {"log": {"level": "debug"},
                "inbounds": [{"type": "mixed", "tag": "mixed-in", "listen": "127.0.0.1",
                              "listen_port": 1080, "sniff": True,
                              "sniff_override_destination": True}],
@@ -168,10 +168,17 @@ def start_proxy(link):
             time.sleep(1)
         log(f"starting sing-box ({out['type']}, attempt {attempt + 1})")
         proc = subprocess.Popen([str(SB_BIN), "run", "-c", str(SB_CFG)],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         time.sleep(3)
         if proc.poll() is not None:
-            log(f"sing-box exited early (code {proc.returncode}), see {SB_LOG}")
+            err = ""
+            try:
+                err = (proc.stderr.read() or b"").decode(errors="replace")
+            except Exception:
+                pass
+            log(f"sing-box exited early (code {proc.returncode})")
+            if err:
+                log("sing-box stderr tail: " + " ".join(err.split())[-600:])
             continue
         try:
             import requests
