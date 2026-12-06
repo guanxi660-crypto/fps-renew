@@ -5,7 +5,7 @@
 - `FAS_EMAIL` — 面板登录邮箱
 - `FAS_PASSWORD` — 面板登录密码
 - `FAS_SERVER_UUID` — 服务器完整 UUID
-- `NODE_LINK` — 必填，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）。GitHub Actions 是机房出口过不了盾，不配直接红；本地家宽/干净出口才可直接连不填
+- `NODE_LINK` — 必填，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）。需要非机房出口。
 - `TG_BOT_TOKEN` / `TG_CHAT_ID` — 可选，Telegram 通知；不填则只在日志里打，不发消息
 
 ## TG 通知
