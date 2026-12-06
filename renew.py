@@ -196,8 +196,9 @@ def parse_duration(expired_at):
 
 
 def get_expiry(page):
+    ident = os.environ["FAS_SERVER_UUID"].split("-")[0]
     r = page.request.get(
-        f"{BASE}/api/client/servers/{os.environ['FAS_SERVER_UUID']}/billing",
+        f"{BASE}/api/client/servers/{ident}/billing",
         headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
                  "User-Agent": UA},
     )
