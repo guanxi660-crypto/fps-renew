@@ -52,3 +52,12 @@ jobs:
           FAS_TITLE: ${{ vars.FAS_TITLE }}
           FAS_SERVER_NAME: ${{ vars.FAS_SERVER_NAME }}
         run: python renew.py
+
+      - name: Upload debug screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-shots
+          path: "*.png"
+          if-no-files-found: ignore
+          retention-days: 3

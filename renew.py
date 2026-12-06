@@ -292,6 +292,17 @@ def browser_run(email, password, proxy, timeout):
             page.wait_for_timeout(1500)
         if not logged_in:
             page.screenshot(path=str(ROOT / "error_login.png"), full_page=True)
+            try:
+                frames = [f.url for f in page.frames]
+            except Exception:
+                frames = []
+            body_txt = ""
+            try:
+                body_txt = " ".join(page.inner_text("body").split())[:300]
+            except Exception:
+                pass
+            log(f"login diag url={page.url} frames={frames}")
+            log(f"login body tail: {body_txt}")
             line("❌ 登录失败，已落 error_login.png")
             browser.close()
             return "login_fail", None, events
