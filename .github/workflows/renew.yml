@@ -41,6 +41,14 @@ jobs:
           tar --strip-components=1 -xzf sb.tgz
           chmod +x sing-box
 
+      - name: Restore cookies
+        uses: actions/cache@v4
+        with:
+          path: cookies.json
+          key: fps-cookies-${{ github.run_id }}
+          restore-keys: |
+            fps-cookies-
+
       - name: Run
         env:
           FAS_EMAIL: ${{ secrets.FAS_EMAIL }}

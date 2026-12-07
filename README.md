@@ -8,6 +8,8 @@
 - `NODE_LINK` — 必填，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）。需要非机房出口。
 - `TG_BOT_TOKEN` / `TG_CHAT_ID` — 可选，Telegram 通知；不填则只在日志里打，不发消息
 
+有 `cookies.json`（或 `FAS_COOKIES` 环境变量，JSON 数组）时优先 cookie 登录、跳过 Turnstile；cookie 失效自动回落邮箱登录，成功后回写 `cookies.json`。Actions 上用 cache 跨 run 持久化。
+
 ## TG 通知
 
 只在有动作或报错时发（登录失败、进窗口续期、续期成功/失败、运行异常），纯等待轮静默。消息格式：

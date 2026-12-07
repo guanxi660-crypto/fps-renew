@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 SB_BIN = ROOT / "sing-box"
 SB_CFG = ROOT / "sing-box.json"
 SB_LOG = ROOT / "sing-box.log"
+COOKIE_FILE = ROOT / "cookies.json"
 BJ = timezone(timedelta(hours=8))
 RUN_LINES = []
 SHOULD_NOTIFY = False
@@ -240,10 +241,63 @@ def get_expiry(page):
     return exp, parse_duration(exp)
 
 
+def load_cookies():
+    raw = ""
+    if COOKIE_FILE.exists():
+        raw = COOKIE_FILE.read_text(encoding="utf-8", errors="replace").strip()
+    if not raw:
+        raw = os.environ.get("FAS_COOKIES", "").strip()
+    if not raw:
+        return []
+    try:
+        data = json.loads(raw)
+        if isinstance(data, dict) and "cookies" in data:
+            data = data["cookies"]
+        ck = []
+        for c in data:
+            if c.get("name") and c.get("value") is not None:
+                ck.append({"name": c["name"], "value": c["value"],
+                           "domain": c.get("domain") or ".fps.ms",
+                           "path": c.get("path") or "/"})
+        return ck
+    except Exception as e:
+        log(f"cookies parse failed: {type(e).__name__}, ignore")
+        return []
+
+
+def save_cookies(ctx):
+    try:
+        ck = ctx.cookies()
+        keep = [c for c in ck if "fps.ms" in (c.get("domain") or "")]
+        if not keep:
+            return
+        payload = [{"name": c["name"], "value": c["value"],
+                    "domain": c.get("domain"), "path": c.get("path")}
+                   for c in keep]
+        COOKIE_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2),
+                               encoding="utf-8")
+        log(f"cookies saved ({len(payload)} entries)")
+    except Exception as e:
+        log(f"cookies save failed: {type(e).__name__}")
+
+
+def cookies_valid(page):
+    try:
+        ident = os.environ["FAS_SERVER_ID"].split("-")[0]
+        r = page.request.get(
+            f"{BASE}/api/client/servers/{ident}/billing",
+            headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest",
+                     "User-Agent": UA})
+        return r.status == 200
+    except Exception:
+        return False
+
+
 def browser_run(email, password, proxy, timeout):
     from playwright.sync_api import sync_playwright
 
     events = []
+    saved_cookies = load_cookies()
     with sync_playwright() as p:
         launch = {"headless": True}
         if proxy:
@@ -251,6 +305,12 @@ def browser_run(email, password, proxy, timeout):
         browser = p.firefox.launch(**launch)
         ctx = browser.new_context(user_agent=UA, viewport={"width": 1280, "height": 800},
                                   locale="en-US")
+        if saved_cookies:
+            try:
+                ctx.add_cookies(saved_cookies)
+                log(f"cookies loaded ({len(saved_cookies)} entries)")
+            except Exception as e:
+                log(f"cookies inject failed: {type(e).__name__}, fallback to login")
         page = ctx.new_page()
 
         def on_resp(resp):
@@ -262,34 +322,45 @@ def browser_run(email, password, proxy, timeout):
 
         page.on("response", on_resp)
 
-        page.goto(f"{BASE}/auth/login", wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_load_state("networkidle", timeout=30000)
-        page.get_by_placeholder("Email").fill(email)
-        page.get_by_placeholder("Password").fill(password)
-        page.get_by_role("button", name="Sign in", exact=True).click(timeout=10000)
-        log("clicked Sign in")
-
-        deadline = time.time() + timeout
         logged_in = False
-        while time.time() < deadline:
-            try:
-                page.wait_for_url("**/dashboard**", timeout=5000)
+        if saved_cookies:
+            page.goto(f"{BASE}/dashboard", wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(2500)
+            if "/auth/login" not in page.url and cookies_valid(page):
                 logged_in = True
-                break
-            except Exception:
-                pass
-            if page.locator("text=Login Failed").count():
-                break
-            if page.locator("text=Device checkpoint").count():
-                line("❌ 检测到 2FA checkpoint，本脚本不支持")
-                break
-            try:
-                fr = page.locator('iframe[src*="challenges.cloudflare.com"]').first
-                if fr.count() and fr.is_visible(timeout=1000):
-                    fr.click(timeout=2000, force=True)
-            except Exception:
-                pass
-            page.wait_for_timeout(1500)
+                log("cookie login OK")
+                line("🌐 cookie 登录成功")
+            else:
+                log("cookies expired, fallback to email login")
+
+        if not logged_in:
+            page.goto(f"{BASE}/auth/login", wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_load_state("networkidle", timeout=30000)
+            page.get_by_placeholder("Email").fill(email)
+            page.get_by_placeholder("Password").fill(password)
+            page.get_by_role("button", name="Sign in", exact=True).click(timeout=10000)
+            log("clicked Sign in")
+
+            deadline = time.time() + timeout
+            while time.time() < deadline:
+                try:
+                    page.wait_for_url("**/dashboard**", timeout=5000)
+                    logged_in = True
+                    break
+                except Exception:
+                    pass
+                if page.locator("text=Login Failed").count():
+                    break
+                if page.locator("text=Device checkpoint").count():
+                    line("❌ 检测到 2FA checkpoint，本脚本不支持")
+                    break
+                try:
+                    fr = page.locator('iframe[src*="challenges.cloudflare.com"]').first
+                    if fr.count() and fr.is_visible(timeout=1000):
+                        fr.click(timeout=2000, force=True)
+                except Exception:
+                    pass
+                page.wait_for_timeout(1500)
         if not logged_in:
             page.screenshot(path=str(ROOT / "error_login.png"), full_page=True)
             try:
@@ -307,6 +378,7 @@ def browser_run(email, password, proxy, timeout):
             browser.close()
             return "login_fail", None, events
 
+        save_cookies(ctx)
         log("login OK")
         exp, remain = get_expiry(page)
         log(f"remaining={round(remain, 2)}h expired={exp}")
