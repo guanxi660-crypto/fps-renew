@@ -18,9 +18,9 @@
 
 ### FAS_REMEMBER_TOKEN 怎么填
 
-登录面板后，`Ctrl+Shift+I` → Application → Cookies → `panel.fps.ms` → 找到 `remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d`，复制它的 **Value**（那段 `{{SECRET_...}}`），原样粘进 secret 即可。**只填值，不要带 cookie 名、不要带 `=`。**
+登录面板后，`Ctrl+Shift+I` → Application → Cookies → `panel.fps.ms` → 找到 `remember_web_.....`（Laravel 记住我 cookie），复制它的 **Value**（那段 `{{SECRET_...}}`），原样粘进 secret 即可。**只填值，不要带 cookie 名、不要带 `=`。**
 
-cookie 名 `remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d` 是 Laravel 固定值（`sha1('Illuminate\Auth\SessionGuard')`），所有 Laravel/Pterodactyl 面板都一样，脚本会自动拼上，别人用也通用。token 有效期 400 天，会自动重建 session。
+cookie 名 `remember_web_.....` 是 Laravel 固定值（`sha1('Illuminate\Auth\SessionGuard')`），所有 Laravel/Pterodactyl 面板都一样，脚本会自动拼上，别人用也通用。token 有效期 400 天，会自动重建 session。
 
 **优先级**：`cookies.json` 文件（上一轮回写）> `FAS_REMEMBER_TOKEN` secret。首次手工填 token 引导登录 → 成功后从面板抓最新 cookie 回写 `cookies.json` 并进 cache → 次轮起自动用刷新后的 cookie，不再碰 Turnstile。token 失效时自动回落邮箱密码登录。
 
