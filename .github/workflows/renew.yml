@@ -55,7 +55,7 @@ jobs:
           FAS_PASSWORD: ${{ secrets.FAS_PASSWORD }}
           FAS_SERVER_ID: ${{ secrets.FAS_SERVER_ID }}
           NODE_LINK: ${{ secrets.NODE_LINK }}
-          FAS_COOKIES: ${{ secrets.FAS_COOKIES }}
+          FAS_REMEMBER_TOKEN: ${{ secrets.FAS_REMEMBER_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           FAS_TITLE: ${{ vars.FAS_TITLE }}

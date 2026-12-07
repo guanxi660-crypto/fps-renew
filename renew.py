@@ -241,12 +241,15 @@ def get_expiry(page):
     return exp, parse_duration(exp)
 
 
+REMEMBER_COOKIE = "remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d"
+
+
 def load_cookies():
     raw = ""
     if COOKIE_FILE.exists():
         raw = COOKIE_FILE.read_text(encoding="utf-8", errors="replace").strip()
     if not raw:
-        raw = os.environ.get("FAS_COOKIES", "").strip()
+        raw = os.environ.get("FAS_REMEMBER_TOKEN", "").strip()
     if not raw:
         return []
     if raw.startswith("[") or raw.startswith("{"):
@@ -264,6 +267,16 @@ def load_cookies():
         except Exception as e:
             log(f"cookies parse failed: {type(e).__name__}, ignore")
             return []
+    bare = False
+    if ";" not in raw:
+        if "=" not in raw:
+            bare = True
+        elif raw.index("=") >= len(raw) - 2:
+            bare = True
+    if bare:
+        log(f"remember token loaded ({len(raw)} chars)")
+        return [{"name": REMEMBER_COOKIE, "value": raw,
+                 "domain": ".fps.ms", "path": "/"}]
     ck = []
     for part in raw.replace("\n", "; ").split(";"):
         part = part.strip()
