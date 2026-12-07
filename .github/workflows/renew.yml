@@ -5,7 +5,9 @@ on:
     - cron: '17 1 * * *'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
+  actions: write
 
 jobs:
   renew:
@@ -70,3 +72,15 @@ jobs:
           path: "*.png"
           if-no-files-found: ignore
           retention-days: 3
+
+      - name: Keep only latest run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api "repos/${{ github.repository }}/actions/runs?per_page=100" \
+            --jq '.workflow_runs[] | select(.id != ${{ github.run_id }}) | .id')
+          for id in $ids; do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$id" >/dev/null 2>&1 || true
+          done
+          echo "old runs deleted, kept #${{ github.run_id }}"

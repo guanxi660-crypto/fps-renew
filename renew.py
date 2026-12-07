@@ -405,7 +405,7 @@ def browser_run(email, password, proxy, timeout):
         exp, remain = get_expiry(page)
         log(f"remaining={round(remain, 2)}h expired={exp}")
         if remain > 25:
-            log("skip: not in renew window")
+            line(f"💤 未到续期时间，剩余 {round(remain, 2)}h，到期 {fmt_expire(exp)}")
             browser.close()
             return "skip", remain, events
 
