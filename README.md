@@ -24,7 +24,7 @@
 pterodactyl_session=eyJ...; remember_web_59ba...=eyJ...; XSRF-TOKEN=eyJ...
 ```
 
-只需要 `pterodactyl_session`（会话）或 `remember_web_*`（记住我）其中一个就够登录，全贴进来也无妨，脚本按 `name=value;` 解析、多余的会被忽略。也接受 JSON 数组形式 `[{"name":"...","value":"...","domain":".fps.ms"}]`。
+关键是 `remember_web_*`（有效期 400 天，Laravel 会自动重建 session）；`pterodactyl_session` 只有 12h。`FAS_COOKIES` **强烈建议带上 `remember_web_*`**——这样即使 Actions cache 被清，回落 secret 还能自愈。全贴进来也无妨，脚本按 `name=value;` 解析、多余的会被忽略。也接受 JSON 数组形式 `[{"name":"...","value":"...","domain":".fps.ms"}]`。
 
 **优先级**：`cookies.json` 文件（上一轮回写）> `FAS_COOKIES` secret。首次手工填 `FAS_COOKIES` 引导登录 → 成功后从面板抓最新 cookie 回写 `cookies.json` 并进 cache → 次轮起自动用刷新后的 cookie，不再碰 Turnstile。cookie 失效时自动回落邮箱密码登录。
 
