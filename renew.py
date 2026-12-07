@@ -249,20 +249,30 @@ def load_cookies():
         raw = os.environ.get("FAS_COOKIES", "").strip()
     if not raw:
         return []
-    try:
-        data = json.loads(raw)
-        if isinstance(data, dict) and "cookies" in data:
-            data = data["cookies"]
-        ck = []
-        for c in data:
-            if c.get("name") and c.get("value") is not None:
-                ck.append({"name": c["name"], "value": c["value"],
-                           "domain": c.get("domain") or ".fps.ms",
-                           "path": c.get("path") or "/"})
-        return ck
-    except Exception as e:
-        log(f"cookies parse failed: {type(e).__name__}, ignore")
-        return []
+    if raw.startswith("[") or raw.startswith("{"):
+        try:
+            data = json.loads(raw)
+            if isinstance(data, dict) and "cookies" in data:
+                data = data["cookies"]
+            ck = []
+            for c in data:
+                if c.get("name") and c.get("value") is not None:
+                    ck.append({"name": c["name"], "value": c["value"],
+                               "domain": c.get("domain") or ".fps.ms",
+                               "path": c.get("path") or "/"})
+            return ck
+        except Exception as e:
+            log(f"cookies parse failed: {type(e).__name__}, ignore")
+            return []
+    ck = []
+    for part in raw.replace("\n", "; ").split(";"):
+        part = part.strip()
+        if "=" in part:
+            k, v = part.split("=", 1)
+            if k.strip():
+                ck.append({"name": k.strip(), "value": v.strip(),
+                           "domain": ".fps.ms", "path": "/"})
+    return ck
 
 
 def save_cookies(ctx):

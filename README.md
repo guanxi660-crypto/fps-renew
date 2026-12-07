@@ -6,11 +6,20 @@
 - `FAS_PASSWORD` — 面板登录密码
 - `FAS_SERVER_ID` — 服务器 UUID 第一段（即当前服务器 URL 里 `/server/<这段>/billing` 的 `<这段>`，如 `eba7e7c1`；填完整 UUID 也兼容，脚本取第一段用）
 - `NODE_LINK` — 必填，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）。需要非机房出口。
+- `FAS_COOKIES` — 可选，登录后的 cookie 原文，用于跳过 Turnstile。不填则纯邮箱登录。
 - `TG_BOT_TOKEN` / `TG_CHAT_ID` — 可选，Telegram 通知；不填则只在日志里打，不发消息
 
-有 `cookies.json`（或 `FAS_COOKIES` 环境变量，JSON 数组）时优先 cookie 登录、跳过 Turnstile；cookie 失效自动回落邮箱登录，成功后回写 `cookies.json`。Actions 上用 cache 跨 run 持久化。
+### FAS_COOKIES 怎么填
 
-首次引导：从浏览器导出的 `.har` 提取有效 cookie → `python seed_cookies.py xxx.har`（默认只留 `pterodactyl_session` + `remember_web_*`，够认证；加 `--all` 保留全部）生成 `cookies.json`，或把内容塞进 `FAS_COOKIES` secret。
+登录面板后，`Ctrl+Shift+I` 打开 DevTools → Network → 刷新页面 → 点任一 `panel.fps.ms` 请求 → Request Headers 找到 `Cookie:`，复制**整行值**原样粘进 secret，形如：
+
+```
+pterodactyl_session=eyJ...; remember_web_59ba...=eyJ...; XSRF-TOKEN=eyJ...
+```
+
+只需要 `pterodactyl_session`（会话）或 `remember_web_*`（记住我）其中一个就够登录，全贴进来也无妨，脚本按 `name=value;` 解析、多余的会被忽略。也接受 JSON 数组形式 `[{"name":"...","value":"...","domain":".fps.ms"}]`。
+
+**优先级**：`cookies.json` 文件（上一轮回写）> `FAS_COOKIES` secret。首次手工填 `FAS_COOKIES` 引导登录 → 成功后从面板抓最新 cookie 回写 `cookies.json` 并进 cache → 次轮起自动用刷新后的 cookie，不再碰 Turnstile。cookie 失效时自动回落邮箱密码登录。
 
 ## TG 通知
 
@@ -36,9 +45,10 @@ cron 每天一次（`17 1 * * *`，UTC 01:17 = 北京 09:17），也可 Actions 
 ## 本地跑
 
 ```bash
-pip install requests playwright
+pip install "requests[socks]" playwright
 python -m playwright install firefox
 export FAS_EMAIL='...' FAS_PASSWORD='...' FAS_SERVER_ID='...'
+export FAS_COOKIES='pterodactyl_session=...; remember_web_...=...'   # 可选，跳过 Turnstile
 export NODE_LINK='...'        # GitHub 上必填；本地家宽直连可省
 python renew.py               # 真跑
 ```
