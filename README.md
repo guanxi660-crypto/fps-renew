@@ -1,5 +1,12 @@
 # fps-renew
 
+## 跑法
+
+两种模式，按出口条件二选一：
+
+1. **纯邮箱账号**（不配 `FAS_COOKIES`）：每次邮箱密码登录、现场过 Turnstile。需要**家宽出口**——机房 IP 过不了盾，会卡在 `Verifying…` 最后 `failure_retry`。
+2. **cookie 兜底**（配 `FAS_COOKIES`）：用 cookie 跳过登录盾，适合机房等非家宽出口。但 cookie 本身要在**能过盾的 IP** 上从面板抓（首次手工填入），之后脚本回写复用。cookie 失效会自动回落邮箱登录，此时同样受出口限制。
+
 ## Secrets（仓库 Settings → Secrets and variables → Actions）
 
 - `FAS_EMAIL` — 面板登录邮箱
