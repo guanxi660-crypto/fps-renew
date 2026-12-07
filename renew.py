@@ -61,7 +61,7 @@ def send_tg():
         return
     if not RUN_LINES:
         return
-    title = os.environ.get("FAS_TITLE", "FPS.ms 续期")
+    title = os.environ.get("FAS_TITLE") or "🇳🇱 fps.me 续期通知"
     server = os.environ.get("FAS_SERVER_NAME") or socket.gethostname()
     text = "\n".join([title] + RUN_LINES + [f"⏱️ 运行时间 {bj_now()}", f"运行服务器：{server}"])
     try:
