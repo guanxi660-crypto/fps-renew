@@ -13,7 +13,7 @@
 - `FAS_PASSWORD` — 面板登录密码
 - `FAS_SERVER_ID` — 服务器 UUID 第一段（即当前服务器 URL 里 `/server/<这段>/billing` 的 `<这段>`，如 `eba7e7c1`；填完整 UUID 也兼容，脚本取第一段用）
 - `NODE_LINK` — 必填，一条代理分享链接（vless/vmess/hysteria2/trojan/socks5）。至少要过盾IP，不用cookies的需要用家宽。
-- `FAS_REMEMBER_TOKEN` — 可选，只填 remember token 的值（那段 `{{SECRET_...}}`），用于跳过 Turnstile。不填则纯邮箱登录。
+- `FAS_REMEMBER_TOKEN` — 可选，只填 remember token 的值（那段 `{{SECRET_...}}`），用于跳过登陆时的VPN检测。不填则纯邮箱登录。
 - `TG_BOT_TOKEN` / `TG_CHAT_ID` — 可选，Telegram 通知；不填则只在日志里打，不发消息
 
 ### FAS_REMEMBER_TOKEN 怎么填
