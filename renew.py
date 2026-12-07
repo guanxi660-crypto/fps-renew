@@ -339,7 +339,6 @@ def browser_run(email, password, proxy, timeout):
             if "/auth/login" not in page.url and cookies_valid(page):
                 logged_in = True
                 log("cookie login OK")
-                line("🌐 cookie 登录成功")
             else:
                 log("cookies expired, fallback to email login")
 
