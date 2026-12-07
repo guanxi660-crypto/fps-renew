@@ -10,6 +10,8 @@
 
 有 `cookies.json`（或 `FAS_COOKIES` 环境变量，JSON 数组）时优先 cookie 登录、跳过 Turnstile；cookie 失效自动回落邮箱登录，成功后回写 `cookies.json`。Actions 上用 cache 跨 run 持久化。
 
+首次引导：从浏览器导出的 `.har` 提取有效 cookie → `python seed_cookies.py xxx.har` 生成 `cookies.json`，或把内容塞进 `FAS_COOKIES` secret。
+
 ## TG 通知
 
 只在有动作或报错时发（登录失败、进窗口续期、续期成功/失败、运行异常），纯等待轮静默。消息格式：
